@@ -23,10 +23,3 @@ enum PacketFactory {
             personName: personName, similarity: similarity, processingTimeMs: processingTimeMs).encodedPacket()
     }
 }
-
-private extension Data {
-    mutating func appendLE<T: FixedWidthInteger>(_ value: T) {
-        var little = value.littleEndian
-        Swift.withUnsafeBytes(of: &little) { append(contentsOf: $0) }
-    }
-}

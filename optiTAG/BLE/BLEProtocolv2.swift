@@ -19,6 +19,9 @@ public enum MessageType: UInt8 {
     case busy = 5, status = 6, imageBegin = 7, imageChunk = 8, imageEnd = 9
     case recognitionResult = 10, noFace = 11, error = 12, ping = 13, pong = 14
     case eventOpen = 15, eventAudioReady = 16, faceBatchEnd = 17, eventComplete = 18
+    case ppfrGetCapabilities = 25, ppfrCapabilities = 26, ppfrRequest = 27, ppfrAccepted = 28
+    case ppfrBegin = 29, ppfrChunk = 30, ppfrEnd = 31, ppfrPayloadAck = 32, ppfrDone = 33
+    case ppfrComplete = 34, ppfrError = 35, ppfrMetrics = 36
 }
 
 public struct MessageFlags: OptionSet {
@@ -306,7 +309,7 @@ public final class ImageChunkAssembler {
     }
 }
 
-private extension Data {
+extension Data {
     mutating func appendLE<T: FixedWidthInteger>(_ value: T) {
         var little = value.littleEndian; Swift.withUnsafeBytes(of: &little) { append(contentsOf: $0) }
     }

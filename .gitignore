@@ -32,3 +32,5 @@ firebase-debug*.log
 /Pods/
 /functions/node_modules/
 /GoogleService-Info.plist
+
+/optiTAG/Recognition/PPFR/LocalModels/

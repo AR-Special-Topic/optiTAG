@@ -21,6 +21,7 @@ final class OptiTagDatabase {
         do {
             try openDatabase(at: databaseURL)
             try createTables()
+            try createPPFRTables()
 
         } catch {
             assertionFailure("Database setup failed: \(error)")
@@ -162,6 +163,12 @@ final class OptiTagDatabase {
         guard sqlite3_open(databaseURL.path, &db) == SQLITE_OK else {
             throw OptiTagDatabaseError.openDatabaseFailed(errorMessage)
         }
+        #if os(iOS)
+        if overrideURL == nil {
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+                                                  ofItemAtPath: databaseURL.path)
+        }
+        #endif
     }
 
     struct FaceSample {
@@ -234,6 +241,7 @@ final class OptiTagDatabase {
 
     func deletePerson(id: Int64) throws {
         try personStatement("DELETE FROM persons WHERE id=?;", id: id)
+        try drainPPFRKeyCleanup()
     }
 
     func deleteSample(id: Int64) throws {
@@ -347,4 +355,162 @@ private let SQLITE_TRANSIENT = unsafeBitCast(-1, to: sqlite3_destructor_type.sel
 enum PersonError: LocalizedError {
     case message(String)
     var errorDescription: String? { if case .message(let text) = self { return text }; return nil }
+}
+
+extension OptiTagDatabase {
+    func createPPFRTables() throws {
+        try execute("""
+        CREATE TABLE IF NOT EXISTS ppfr_templates (
+            id TEXT PRIMARY KEY,
+            person_id INTEGER NOT NULL REFERENCES persons(id) ON DELETE CASCADE,
+            mode TEXT NOT NULL CHECK(mode IN ('00','10','01','11')),
+            model_version TEXT NOT NULL,
+            model_hash TEXT NOT NULL,
+            preprocessing TEXT NOT NULL,
+            protection TEXT NOT NULL,
+            classification TEXT NOT NULL,
+            dtype TEXT NOT NULL CHECK(dtype = 'float32'),
+            shape TEXT NOT NULL,
+            values_blob BLOB NOT NULL,
+            mask BLOB,
+            key_reference TEXT,
+            created_at TEXT NOT NULL,
+            CHECK ((mode IN ('00','10') AND mask IS NULL AND key_reference IS NULL AND length(values_blob) = 2048)
+                OR (mode IN ('01','11') AND length(mask) = 784 AND key_reference = id AND length(values_blob) = 3136))
+        );
+        CREATE INDEX IF NOT EXISTS ppfr_namespace ON ppfr_templates
+            (mode, model_version, model_hash, preprocessing, protection);
+        CREATE TABLE IF NOT EXISTS ppfr_key_cleanup (id TEXT PRIMARY KEY);
+        CREATE TRIGGER IF NOT EXISTS ppfr_remove_key AFTER DELETE ON ppfr_templates
+            WHEN OLD.key_reference IS NOT NULL
+            BEGIN INSERT OR IGNORE INTO ppfr_key_cleanup(id) VALUES (OLD.key_reference); END;
+        """)
+        try drainPPFRKeyCleanup()
+    }
+
+    func insertPPFRTemplate(person: Int64, namespace: PPFRNamespace, inference: PPFROutput) throws {
+        let id = UUID().uuidString
+        let values: [Float]
+        var protected: SFTemplate?
+        switch inference {
+        case .embedding(let vector):
+            guard !namespace.mode.isSlerp, vector.count == 512, vector.allSatisfy(\.isFinite) else {
+                throw PPFRFailure.message("無效的 embedding")
+            }
+            values = vector
+        case .groups(let features, let weights):
+            guard namespace.mode.isSlerp else { throw PPFRFailure.message("辨識模式與範本不相容") }
+            let template = try SlerpFace.enroll(features: features, weights: weights)
+            values = template.protected
+            protected = template
+        }
+        var statement: OpaquePointer?
+        let sql = """
+        INSERT INTO ppfr_templates
+        (id,person_id,mode,model_version,model_hash,preprocessing,protection,classification,dtype,shape,
+         values_blob,mask,key_reference,created_at) VALUES (?,?,?,?,?,?,?,?,'float32',?,?,?,?,?);
+        """
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw OptiTagDatabaseError.prepareFailed(errorMessage)
+        }
+        defer { sqlite3_finalize(statement) }
+        bind(id, to: statement, index: 1)
+        sqlite3_bind_int64(statement, 2, person)
+        for (offset, item) in namespaceValues(namespace).enumerated() {
+            bind(item, to: statement, index: Int32(offset + 3))
+        }
+        bind(namespace.mode.isSlerp ? "SLERPFACE_PROTECTED_PRIVACY_UNVERIFIED" : "UNPROTECTED_BIOMETRIC_EMBEDDING",
+             to: statement, index: 8)
+        bind(namespace.mode.isSlerp ? "[49,16]" : "[512]", to: statement, index: 9)
+        bindPPFRBytes(PPFRFloatBytes.encode(values), to: statement, index: 10)
+        if let protected {
+            bindPPFRBytes(Data(protected.mask.map { $0 ? 1 : 0 }), to: statement, index: 11)
+            bind(id, to: statement, index: 12)
+        }
+        bind(dateFormatter.string(from: Date()), to: statement, index: 13)
+        if let protected { try PPFRKeychain.insert(id, key: protected.key) }
+        guard sqlite3_step(statement) == SQLITE_DONE else {
+            if protected != nil { _ = PPFRKeychain.delete(id) }
+            throw OptiTagDatabaseError.executeFailed(errorMessage)
+        }
+    }
+
+    func fetchPPFRTemplates(_ namespace: PPFRNamespace) throws -> [PPFRStoredTemplate] {
+        let sql = """
+        SELECT id, person_id, values_blob, mask FROM ppfr_templates
+        WHERE mode=? AND model_version=? AND model_hash=? AND preprocessing=? AND protection=?
+        ORDER BY person_id,id;
+        """
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw OptiTagDatabaseError.prepareFailed(errorMessage)
+        }
+        defer { sqlite3_finalize(statement) }
+        for (offset, item) in namespaceValues(namespace).enumerated() {
+            bind(item, to: statement, index: Int32(offset + 1))
+        }
+        var gallery = [PPFRStoredTemplate]()
+        var step = sqlite3_step(statement)
+        while step == SQLITE_ROW {
+            guard let blob = sqlite3_column_blob(statement, 2) else {
+                throw PPFRFailure.message("範本資料損毀")
+            }
+            let bytes = Int(sqlite3_column_bytes(statement, 2))
+            guard bytes == (namespace.mode.isSlerp ? 3136 : 2048) else {
+                throw PPFRFailure.message("範本大小不符")
+            }
+            let values = PPFRFloatBytes.decode(Data(bytes: blob, count: bytes))
+            guard values.allSatisfy(\.isFinite) else { throw PPFRFailure.message("範本含非有限數值") }
+            var mask: [Bool]?
+            if let raw = sqlite3_column_blob(statement, 3), sqlite3_column_bytes(statement, 3) == 784 {
+                mask = Data(bytes: raw, count: 784).map { $0 == 1 }
+            }
+            gallery.append(PPFRStoredTemplate(id: stringValue(statement, column: 0),
+                                              personID: sqlite3_column_int64(statement, 1), values: values, mask: mask))
+            step = sqlite3_step(statement)
+        }
+        guard step == SQLITE_DONE else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
+        return gallery
+    }
+
+    func deletePPFRTemplate(_ id: String) throws {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "DELETE FROM ppfr_templates WHERE id=?;", -1, &statement, nil) == SQLITE_OK else {
+            throw OptiTagDatabaseError.prepareFailed(errorMessage)
+        }
+        bind(id, to: statement, index: 1)
+        let step = sqlite3_step(statement)
+        sqlite3_finalize(statement)
+        guard step == SQLITE_DONE else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
+        try drainPPFRKeyCleanup()
+    }
+
+    private func drainPPFRKeyCleanup() throws {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "SELECT id FROM ppfr_key_cleanup;", -1, &statement, nil) == SQLITE_OK else {
+            throw OptiTagDatabaseError.prepareFailed(errorMessage)
+        }
+        var ids = [String]()
+        while sqlite3_step(statement) == SQLITE_ROW { ids.append(stringValue(statement, column: 0)) }
+        sqlite3_finalize(statement)
+        for id in ids where PPFRKeychain.delete(id) {
+            guard sqlite3_prepare_v2(db, "DELETE FROM ppfr_key_cleanup WHERE id=?;", -1, &statement, nil) == SQLITE_OK else {
+                throw OptiTagDatabaseError.prepareFailed(errorMessage)
+            }
+            bind(id, to: statement, index: 1)
+            let step = sqlite3_step(statement)
+            sqlite3_finalize(statement)
+            guard step == SQLITE_DONE else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
+        }
+    }
+
+    private func namespaceValues(_ namespace: PPFRNamespace) -> [String] {
+        [namespace.mode.rawValue, namespace.modelVersion, namespace.modelHash, namespace.preprocessing, namespace.protection]
+    }
+
+    private func bindPPFRBytes(_ data: Data, to statement: OpaquePointer?, index: Int32) {
+        _ = data.withUnsafeBytes {
+            sqlite3_bind_blob(statement, index, $0.baseAddress, Int32($0.count), unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+        }
+    }
 }

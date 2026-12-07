@@ -20,6 +20,7 @@ struct DiscoveredDevice: Identifiable, Equatable {
     @Published private(set) var canCapture = false
     @Published private(set) var receivedImage: UIImage?
     @Published private(set) var imageInfo: String?
+    lazy var ppfr = PPFRSession(ble: self)
     var onImageReceived: ((UInt32, UInt32, Data, EventImageContext?) -> Void)?
     var onEventFace: ((String, String, [String: String]) -> Void)?
     private var eventRequests: [UInt32: String] = [:]
@@ -185,9 +186,33 @@ struct DiscoveredDevice: Identifiable, Equatable {
         peripheral.writeValue(packet, for: controlCharacteristic, type: .withResponse)
     }
 
+    func nextPPFRRequestID() -> UInt32 {
+        let id = requestID
+        requestID = requestID == 0x3fffffff ? 1 : requestID + 1
+        return id
+    }
+
+    func writePPFR(_ type: MessageType, request: UInt32, event: UInt32 = 0, face: UInt32 = 0,
+                   payload: Data = Data()) throws {
+        let target = type == .ppfrPayloadAck || type == .ppfrDone ? resultCharacteristic : controlCharacteristic
+        guard canCapture, !isExporting, !isChangingVAD, let peripheral, let target else {
+            throw PPFRFailure.message("BLE 尚未就緒")
+        }
+        let header = PacketHeader(messageType: type, requestID: request, imageID: event, reserved: face)
+        let packet = Packet(header: header, payload: payload).encoded()
+        guard packet.count <= peripheral.maximumWriteValueLength(for: .withResponse) else {
+            throw PPFRFailure.message("BLE 寫入容量不足")
+        }
+        peripheral.writeValue(packet, for: target, type: .withResponse)
+    }
+
     private func handleNotification(_ data: Data) {
         do {
             let packet = try Packet.decode(data)
+            if packet.header.messageType.rawValue >= 25 {
+                ppfr.receive(packet)
+                return
+            }
             switch packet.header.messageType {
             case .captureAccepted:
                 statusText = "ESP32-S3 已接受拍照"
@@ -324,6 +349,7 @@ extension BLEManager: CBCentralManagerDelegate {
         isConnected = false
         canCapture = false
         connectionGeneration = UUID()
+        ppfr.disconnected()
         eventRequests.removeAll(); activeEventContext = nil
         activeImage = nil
         assembler = ImageChunkAssembler()

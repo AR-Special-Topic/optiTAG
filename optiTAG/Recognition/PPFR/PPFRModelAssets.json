@@ -1,0 +1,825 @@
+{
+  "models": {
+    "00": {
+      "mode": "00",
+      "deployment_status": [
+        "ACCURACY_GATE_PASS",
+        "MVP_DEFAULT_CANDIDATE",
+        "HARDWARE_VALIDATION_PENDING",
+        "COREML_NATIVE_VALIDATION_PENDING",
+        "PRIVACY_UNVERIFIED"
+      ],
+      "source_checkpoint": {
+        "path": "checkpoints/ag3e/exp_00_final.pth",
+        "sha256": "6c63ed7b435dd6fcd69499b6556bf28f23f7845bb108326e49a8194420bf811b",
+        "mode": "00",
+        "source_epoch": 8,
+        "source_global_step": 6240,
+        "source_total_exposures": 798720,
+        "source_model_keys": 179,
+        "exported_model_keys": 179,
+        "stripped_keys": [],
+        "config_hash": "329f426db6bbddbdfa08e7e53088dd6e4c74cea1f1a7e35f8c1e673fb1b28881",
+        "eval_protocol_hash": "f1405bfe6f7262bba9b355dd5d3f17eb66a20ffdee34f8348d1620b627813762",
+        "dataset_manifest_hash": "ae23374152892f53d5b43be79c2e509402e0fb0fb0e916a8d54621e61e9986a1",
+        "train_csv_hash": "61c3458adf0460687fafcad64f854dddae41605a229ee95c80eca7f77b577028",
+        "pretrained_ir18_sha256": "9a3d099dd2657323594dfb92eece83883cad811dbc8300a96484bd11666aa915",
+        "pf_common_source_sha256": null,
+        "spec_hashes": null
+      },
+      "pytorch_inference": {
+        "path": "export/pytorch/ir18_exp00_inference.pth",
+        "sha256": "3eb3182b3e1ba7d8dc2f4627c39a9baed40915a47838e2898d37300e22b830b4",
+        "bytes": 96199511,
+        "mib": 91.743
+      },
+      "coreml_packages": {
+        "fp32": {
+          "path": "export/coreml/fp32/ir18_exp00.mlpackage",
+          "precision": "FP32",
+          "minimum_deployment_target": "iOS15",
+          "specification_version": 6,
+          "package_size_mib": 91.6781,
+          "aggregate_sha256": "1eb9d02dd2fc401d8ce3e09ccba9d272d3a3abcbc97b97bff18231fc94381cd8",
+          "native_coreml_validation_status": "COREML_NATIVE_VALIDATION_PENDING"
+        },
+        "fp16": {
+          "path": "export/coreml/fp16/ir18_exp00.mlpackage",
+          "precision": "FP16",
+          "minimum_deployment_target": "iOS15",
+          "specification_version": 6,
+          "package_size_mib": 45.8688,
+          "aggregate_sha256": "3638b56c3e0a56b6bf6bbbf7105233ffc99730620e781fdfcb73730f433f2e07",
+          "native_coreml_validation_status": "COREML_NATIVE_VALIDATION_PENDING"
+        }
+      },
+      "io_spec": {
+        "input_name": "image",
+        "input_shape": [
+          1,
+          3,
+          112,
+          112
+        ],
+        "input_dtype": "float32",
+        "input_layout": "NCHW",
+        "representation": "RGB_aligned_112x112",
+        "outputs": [
+          {
+            "name": "embedding",
+            "shape": [
+              1,
+              512
+            ],
+            "dtype": "float32",
+            "semantics": "L2-normalized 512-D face embedding (eps=1e-6); dot(a,b) == cosine(a,b)"
+          }
+        ]
+      }
+    },
+    "10": {
+      "mode": "10",
+      "deployment_status": [
+        "EXPERIMENTAL",
+        "ACCURACY_GATE_FAIL",
+        "HARDWARE_VALIDATION_PENDING",
+        "COREML_NATIVE_VALIDATION_PENDING",
+        "PRIVACY_UNVERIFIED"
+      ],
+      "source_checkpoint": {
+        "path": "checkpoints/ag3e/exp_10_final.pth",
+        "sha256": "ee02445985dc444c4ce810149b5623453c4a4f1ee86700034673aedd1c540777",
+        "mode": "10",
+        "source_epoch": 8,
+        "source_global_step": 6240,
+        "source_total_exposures": 798720,
+        "source_model_keys": 179,
+        "exported_model_keys": 179,
+        "stripped_keys": [],
+        "config_hash": "329f426db6bbddbdfa08e7e53088dd6e4c74cea1f1a7e35f8c1e673fb1b28881",
+        "eval_protocol_hash": "f1405bfe6f7262bba9b355dd5d3f17eb66a20ffdee34f8348d1620b627813762",
+        "dataset_manifest_hash": "ae23374152892f53d5b43be79c2e509402e0fb0fb0e916a8d54621e61e9986a1",
+        "train_csv_hash": "61c3458adf0460687fafcad64f854dddae41605a229ee95c80eca7f77b577028",
+        "pretrained_ir18_sha256": "9a3d099dd2657323594dfb92eece83883cad811dbc8300a96484bd11666aa915",
+        "pf_common_source_sha256": "9429c47cd142f561d7e8373b8ceb974c6478145e49c5d0d230d3e78f3839cdb2",
+        "spec_hashes": {
+          "frequency_permutations.json": "66d3f71275d5b106a71d095ae1d5ed932af3cf2fbc9ee6369d6f1a556c024d4d",
+          "frequency_pruning.json": "63845f6d4912c11d3e4cff3b3c4956a7e913e72b1e75d400217a9c816ffd4951",
+          "frequency_subsets.json": "bee823f0853842bbb1569acf4fcc5659fdd66b761a33085f53bd2b5caa57d3c9",
+          "preprocessing_spec.json": "ae72a5e1c5689d1c4d8d9132279c6c43acc296bfef77b7ab38b346a181083610",
+          "tensor_normalization.json": "e0a694ac3889c6fe60100be58deb8dd9390c691903e8306fe17bcf299309d787"
+        }
+      },
+      "pytorch_inference": {
+        "path": "export/pytorch/ir18_exp10_inference.pth",
+        "sha256": "b6a8acef9271bd5001797f357ee4eebfbe21069be6060e2e65505d9e0bafc215",
+        "bytes": 96338455,
+        "mib": 91.8755
+      },
+      "coreml_packages": {
+        "fp32": {
+          "path": "export/coreml/fp32/ir18_exp10.mlpackage",
+          "precision": "FP32",
+          "minimum_deployment_target": "iOS15",
+          "specification_version": 6,
+          "package_size_mib": 91.8105,
+          "aggregate_sha256": "c5e82455659a3caca97f01b3bd4229eacd337edda21905d000c22060a7faddd4",
+          "native_coreml_validation_status": "COREML_NATIVE_VALIDATION_PENDING"
+        },
+        "fp16": {
+          "path": "export/coreml/fp16/ir18_exp10.mlpackage",
+          "precision": "FP16",
+          "minimum_deployment_target": "iOS15",
+          "specification_version": 6,
+          "package_size_mib": 45.9354,
+          "aggregate_sha256": "04cc1762c93ebe07dd7f72a07cb16d0546e352531b4bbe1e6854c348c5a834a3",
+          "native_coreml_validation_status": "COREML_NATIVE_VALIDATION_PENDING"
+        }
+      },
+      "io_spec": {
+        "input_name": "c6_tensor",
+        "input_shape": [
+          1,
+          63,
+          14,
+          14
+        ],
+        "input_dtype": "float32",
+        "input_layout": "NCHW",
+        "representation": "C6_experimental_anchored_bdct_63x14x14",
+        "internal_interpolation": {
+          "mode": "bilinear",
+          "target_size": [
+            112,
+            112
+          ],
+          "align_corners": false
+        },
+        "outputs": [
+          {
+            "name": "embedding",
+            "shape": [
+              1,
+              512
+            ],
+            "dtype": "float32",
+            "semantics": "L2-normalized 512-D face embedding (eps=1e-6); dot(a,b) == cosine(a,b)"
+          }
+        ]
+      }
+    },
+    "01": {
+      "mode": "01",
+      "deployment_status": [
+        "EXPERIMENTAL",
+        "ACCURACY_GATE_FAIL",
+        "HARDWARE_VALIDATION_PENDING",
+        "COREML_NATIVE_VALIDATION_PENDING",
+        "PRIVACY_UNVERIFIED"
+      ],
+      "source_checkpoint": {
+        "path": "checkpoints/ag3e/exp_01_final.pth",
+        "sha256": "9f3ce73c7941b113486936777bc4a4bc4447000fd1de774a7c1d8218dcb58413",
+        "mode": "01",
+        "source_epoch": 8,
+        "source_global_step": 6240,
+        "source_total_exposures": 798720,
+        "source_model_keys": 211,
+        "exported_model_keys": 201,
+        "stripped_keys": [
+          "backbone.output_layer.0.bias",
+          "backbone.output_layer.0.num_batches_tracked",
+          "backbone.output_layer.0.running_mean",
+          "backbone.output_layer.0.running_var",
+          "backbone.output_layer.0.weight",
+          "backbone.output_layer.3.bias",
+          "backbone.output_layer.3.weight",
+          "backbone.output_layer.4.num_batches_tracked",
+          "backbone.output_layer.4.running_mean",
+          "backbone.output_layer.4.running_var"
+        ],
+        "config_hash": "329f426db6bbddbdfa08e7e53088dd6e4c74cea1f1a7e35f8c1e673fb1b28881",
+        "eval_protocol_hash": "f1405bfe6f7262bba9b355dd5d3f17eb66a20ffdee34f8348d1620b627813762",
+        "dataset_manifest_hash": "ae23374152892f53d5b43be79c2e509402e0fb0fb0e916a8d54621e61e9986a1",
+        "train_csv_hash": "61c3458adf0460687fafcad64f854dddae41605a229ee95c80eca7f77b577028",
+        "pretrained_ir18_sha256": "9a3d099dd2657323594dfb92eece83883cad811dbc8300a96484bd11666aa915",
+        "pf_common_source_sha256": null,
+        "spec_hashes": null
+      },
+      "pytorch_inference": {
+        "path": "export/pytorch/ir18_exp01_inference.pth",
+        "sha256": "fe942917f5e286342595b62c0bb2453ece54ce746309fbe93bd8713503a37a97",
+        "bytes": 44865673,
+        "mib": 42.7872
+      },
+      "coreml_packages": {
+        "fp32": {
+          "path": "export/coreml/fp32/ir18_exp01.mlpackage",
+          "precision": "FP32",
+          "minimum_deployment_target": "iOS15",
+          "specification_version": 6,
+          "package_size_mib": 42.7231,
+          "aggregate_sha256": "fac18fb1049bfab2c3dbc98f0ada5b2a8e8c7124cc17b69665e906d4a55e4cc8",
+          "native_coreml_validation_status": "COREML_NATIVE_VALIDATION_PENDING"
+        },
+        "fp16": {
+          "path": "export/coreml/fp16/ir18_exp01.mlpackage",
+          "precision": "FP16",
+          "minimum_deployment_target": "iOS15",
+          "specification_version": 6,
+          "package_size_mib": 21.3945,
+          "aggregate_sha256": "b47f24bf654b20c326083b276b948f6829de77b4dda631197c46211b90a2eaa2",
+          "native_coreml_validation_status": "COREML_NATIVE_VALIDATION_PENDING"
+        }
+      },
+      "io_spec": {
+        "input_name": "image",
+        "input_shape": [
+          1,
+          3,
+          112,
+          112
+        ],
+        "input_dtype": "float32",
+        "input_layout": "NCHW",
+        "representation": "RGB_aligned_112x112",
+        "outputs": [
+          {
+            "name": "group_features",
+            "shape": [
+              1,
+              49,
+              16
+            ],
+            "dtype": "float32",
+            "semantics": "Unnormalized 49x16 spatial grouped features (row-major 7x7); L2-normalized per group inside SlerpFace SLERP"
+          },
+          {
+            "name": "group_weights",
+            "shape": [
+              1,
+              49
+            ],
+            "dtype": "float32",
+            "semantics": "Spatial softmax attention weights (non-negative, sum=1.0, row-major 7x7)"
+          }
+        ]
+      }
+    },
+    "11": {
+      "mode": "11",
+      "deployment_status": [
+        "EXPERIMENTAL",
+        "ACCURACY_GATE_FAIL",
+        "HARDWARE_VALIDATION_PENDING",
+        "COREML_NATIVE_VALIDATION_PENDING",
+        "PRIVACY_UNVERIFIED"
+      ],
+      "source_checkpoint": {
+        "path": "checkpoints/ag3e/exp_11_final.pth",
+        "sha256": "bd180a48d0226eec7061d57aa5e3ac07607e98e760d63481d28b2fd889b8d1e4",
+        "mode": "11",
+        "source_epoch": 8,
+        "source_global_step": 6240,
+        "source_total_exposures": 798720,
+        "source_model_keys": 211,
+        "exported_model_keys": 201,
+        "stripped_keys": [
+          "backbone.output_layer.0.bias",
+          "backbone.output_layer.0.num_batches_tracked",
+          "backbone.output_layer.0.running_mean",
+          "backbone.output_layer.0.running_var",
+          "backbone.output_layer.0.weight",
+          "backbone.output_layer.3.bias",
+          "backbone.output_layer.3.weight",
+          "backbone.output_layer.4.num_batches_tracked",
+          "backbone.output_layer.4.running_mean",
+          "backbone.output_layer.4.running_var"
+        ],
+        "config_hash": "329f426db6bbddbdfa08e7e53088dd6e4c74cea1f1a7e35f8c1e673fb1b28881",
+        "eval_protocol_hash": "f1405bfe6f7262bba9b355dd5d3f17eb66a20ffdee34f8348d1620b627813762",
+        "dataset_manifest_hash": "ae23374152892f53d5b43be79c2e509402e0fb0fb0e916a8d54621e61e9986a1",
+        "train_csv_hash": "61c3458adf0460687fafcad64f854dddae41605a229ee95c80eca7f77b577028",
+        "pretrained_ir18_sha256": "9a3d099dd2657323594dfb92eece83883cad811dbc8300a96484bd11666aa915",
+        "pf_common_source_sha256": "9429c47cd142f561d7e8373b8ceb974c6478145e49c5d0d230d3e78f3839cdb2",
+        "spec_hashes": {
+          "frequency_permutations.json": "66d3f71275d5b106a71d095ae1d5ed932af3cf2fbc9ee6369d6f1a556c024d4d",
+          "frequency_pruning.json": "63845f6d4912c11d3e4cff3b3c4956a7e913e72b1e75d400217a9c816ffd4951",
+          "frequency_subsets.json": "bee823f0853842bbb1569acf4fcc5659fdd66b761a33085f53bd2b5caa57d3c9",
+          "preprocessing_spec.json": "ae72a5e1c5689d1c4d8d9132279c6c43acc296bfef77b7ab38b346a181083610",
+          "tensor_normalization.json": "e0a694ac3889c6fe60100be58deb8dd9390c691903e8306fe17bcf299309d787"
+        }
+      },
+      "pytorch_inference": {
+        "path": "export/pytorch/ir18_exp11_inference.pth",
+        "sha256": "20514ccac494e6a8809fc19f26b00d449197bf953157ffdae62ab5c690f0b849",
+        "bytes": 45004681,
+        "mib": 42.9198
+      },
+      "coreml_packages": {
+        "fp32": {
+          "path": "export/coreml/fp32/ir18_exp11.mlpackage",
+          "precision": "FP32",
+          "minimum_deployment_target": "iOS15",
+          "specification_version": 6,
+          "package_size_mib": 42.8556,
+          "aggregate_sha256": "ff639d7a8b147e38bf878f69487043e00afd4d8ab853c4b97797edf604a3af1c",
+          "native_coreml_validation_status": "COREML_NATIVE_VALIDATION_PENDING"
+        },
+        "fp16": {
+          "path": "export/coreml/fp16/ir18_exp11.mlpackage",
+          "precision": "FP16",
+          "minimum_deployment_target": "iOS15",
+          "specification_version": 6,
+          "package_size_mib": 21.4612,
+          "aggregate_sha256": "1075dc9c53faaf4f1d49aa6a3e771bd6fd87c62275140f55d1a05608e7161e8a",
+          "native_coreml_validation_status": "COREML_NATIVE_VALIDATION_PENDING"
+        }
+      },
+      "io_spec": {
+        "input_name": "c6_tensor",
+        "input_shape": [
+          1,
+          63,
+          14,
+          14
+        ],
+        "input_dtype": "float32",
+        "input_layout": "NCHW",
+        "representation": "C6_experimental_anchored_bdct_63x14x14",
+        "internal_interpolation": {
+          "mode": "bilinear",
+          "target_size": [
+            112,
+            112
+          ],
+          "align_corners": false
+        },
+        "outputs": [
+          {
+            "name": "group_features",
+            "shape": [
+              1,
+              49,
+              16
+            ],
+            "dtype": "float32",
+            "semantics": "Unnormalized 49x16 spatial grouped features (row-major 7x7); L2-normalized per group inside SlerpFace SLERP"
+          },
+          {
+            "name": "group_weights",
+            "shape": [
+              1,
+              49
+            ],
+            "dtype": "float32",
+            "semantics": "Spatial softmax attention weights (non-negative, sum=1.0, row-major 7x7)"
+          }
+        ]
+      }
+    }
+  },
+  "hashes": {
+    "export_contract_version": "ag4_export_contract_v1.0.0",
+    "pytorch_models": {
+      "ir18_exp00_inference.pth": {
+        "path": "export/pytorch/ir18_exp00_inference.pth",
+        "bytes": 96199511,
+        "mib": 91.743,
+        "sha256": "3eb3182b3e1ba7d8dc2f4627c39a9baed40915a47838e2898d37300e22b830b4"
+      },
+      "ir18_exp10_inference.pth": {
+        "path": "export/pytorch/ir18_exp10_inference.pth",
+        "bytes": 96338455,
+        "mib": 91.8755,
+        "sha256": "b6a8acef9271bd5001797f357ee4eebfbe21069be6060e2e65505d9e0bafc215"
+      },
+      "ir18_exp01_inference.pth": {
+        "path": "export/pytorch/ir18_exp01_inference.pth",
+        "bytes": 44865673,
+        "mib": 42.7872,
+        "sha256": "fe942917f5e286342595b62c0bb2453ece54ce746309fbe93bd8713503a37a97"
+      },
+      "ir18_exp11_inference.pth": {
+        "path": "export/pytorch/ir18_exp11_inference.pth",
+        "bytes": 45004681,
+        "mib": 42.9198,
+        "sha256": "20514ccac494e6a8809fc19f26b00d449197bf953157ffdae62ab5c690f0b849"
+      }
+    },
+    "coreml_packages": {
+      "ir18_exp00_fp32.mlpackage": {
+        "path": "export/coreml/fp32/ir18_exp00.mlpackage",
+        "file_count": 3,
+        "total_bytes": 96131424,
+        "total_mib": 91.6781,
+        "aggregate_sha256": "1eb9d02dd2fc401d8ce3e09ccba9d272d3a3abcbc97b97bff18231fc94381cd8",
+        "files": [
+          {
+            "rel_path": "Data/com.apple.CoreML/model.mlmodel",
+            "bytes": 47095,
+            "sha256": "5eb562e000bbd6fd103d355f863849fee2acca0b988ab95d5f8dd5447019ada7"
+          },
+          {
+            "rel_path": "Data/com.apple.CoreML/weights/weight.bin",
+            "bytes": 96083712,
+            "sha256": "f6dd5769d9133ccc1bafd98c4e0c540c1cbff183292e6ffb16f2e7ce2af31e79"
+          },
+          {
+            "rel_path": "Manifest.json",
+            "bytes": 617,
+            "sha256": "746f88a7181b5e8efe7cd0b7eb6e1bcd388bf368a4816d59185ff396b5d9a687"
+          }
+        ]
+      },
+      "ir18_exp00_fp16.mlpackage": {
+        "path": "export/coreml/fp16/ir18_exp00.mlpackage",
+        "file_count": 3,
+        "total_bytes": 48096928,
+        "total_mib": 45.8688,
+        "aggregate_sha256": "3638b56c3e0a56b6bf6bbbf7105233ffc99730620e781fdfcb73730f433f2e07",
+        "files": [
+          {
+            "rel_path": "Data/com.apple.CoreML/model.mlmodel",
+            "bytes": 51639,
+            "sha256": "7cd154653a2985d54deba81a5ff91cc65d4412e6676d86d1d55b4a2bebbc8f78"
+          },
+          {
+            "rel_path": "Data/com.apple.CoreML/weights/weight.bin",
+            "bytes": 48044672,
+            "sha256": "9b91c74fdb56e7232bdb1fd2b928a6c6606666c729fb5a18e0f0589205c74468"
+          },
+          {
+            "rel_path": "Manifest.json",
+            "bytes": 617,
+            "sha256": "c365c9da6b52d73b5f4030dbea593b8761549387369f7f4c5d3ffa35e7dbe769"
+          }
+        ]
+      },
+      "ir18_exp10_fp32.mlpackage": {
+        "path": "export/coreml/fp32/ir18_exp10.mlpackage",
+        "file_count": 3,
+        "total_bytes": 96270294,
+        "total_mib": 91.8105,
+        "aggregate_sha256": "c5e82455659a3caca97f01b3bd4229eacd337edda21905d000c22060a7faddd4",
+        "files": [
+          {
+            "rel_path": "Data/com.apple.CoreML/model.mlmodel",
+            "bytes": 47725,
+            "sha256": "99d61f80e6307d52fe07f2a25cfac91bf3b4a422cff64bc7165a33ce976dc7d8"
+          },
+          {
+            "rel_path": "Data/com.apple.CoreML/weights/weight.bin",
+            "bytes": 96221952,
+            "sha256": "e9994bdfc4291ecd1e743c37bc6128c401f30d07bd215271bfbf194935843266"
+          },
+          {
+            "rel_path": "Manifest.json",
+            "bytes": 617,
+            "sha256": "6a8eaa6511b2b026d3cf095fc620769ccdf918e70678067d9a681b6bda3ecd9f"
+          }
+        ]
+      },
+      "ir18_exp10_fp16.mlpackage": {
+        "path": "export/coreml/fp16/ir18_exp10.mlpackage",
+        "file_count": 3,
+        "total_bytes": 48166735,
+        "total_mib": 45.9354,
+        "aggregate_sha256": "04cc1762c93ebe07dd7f72a07cb16d0546e352531b4bbe1e6854c348c5a834a3",
+        "files": [
+          {
+            "rel_path": "Data/com.apple.CoreML/model.mlmodel",
+            "bytes": 52326,
+            "sha256": "6e1d612af2f0049731d6b61d32173da3314f03ead8bd953fc7170e5d89953033"
+          },
+          {
+            "rel_path": "Data/com.apple.CoreML/weights/weight.bin",
+            "bytes": 48113792,
+            "sha256": "7032e144b72c174a9b618454130c70e0eb72bb90c90e2f54018f898718ba595d"
+          },
+          {
+            "rel_path": "Manifest.json",
+            "bytes": 617,
+            "sha256": "af9f07fac2c5a969f1166fd2726d1cd00b77f1aa7f9561742cc6cd17578793e7"
+          }
+        ]
+      },
+      "ir18_exp01_fp32.mlpackage": {
+        "path": "export/coreml/fp32/ir18_exp01.mlpackage",
+        "file_count": 3,
+        "total_bytes": 44798381,
+        "total_mib": 42.7231,
+        "aggregate_sha256": "fac18fb1049bfab2c3dbc98f0ada5b2a8e8c7124cc17b69665e906d4a55e4cc8",
+        "files": [
+          {
+            "rel_path": "Data/com.apple.CoreML/model.mlmodel",
+            "bytes": 52356,
+            "sha256": "b4305a07dffd7ba023a580cf123d60df64134c4a84abd1cac72fc4d2461ed21d"
+          },
+          {
+            "rel_path": "Data/com.apple.CoreML/weights/weight.bin",
+            "bytes": 44745408,
+            "sha256": "27dca6fa7f726516a1d48d2710664925a3ece57ed34fc046ac91d8d18490e9bb"
+          },
+          {
+            "rel_path": "Manifest.json",
+            "bytes": 617,
+            "sha256": "e2527d8f0962c939618f518b595649d48d8ebbddfcfadbb95c1ab0a1ea38d2c7"
+          }
+        ]
+      },
+      "ir18_exp01_fp16.mlpackage": {
+        "path": "export/coreml/fp16/ir18_exp01.mlpackage",
+        "file_count": 3,
+        "total_bytes": 22433786,
+        "total_mib": 21.3945,
+        "aggregate_sha256": "b47f24bf654b20c326083b276b948f6829de77b4dda631197c46211b90a2eaa2",
+        "files": [
+          {
+            "rel_path": "Data/com.apple.CoreML/model.mlmodel",
+            "bytes": 57457,
+            "sha256": "272ff6b069294330fcd64aeac1defa58931949d40c839ae9ce2f36870b336c0e"
+          },
+          {
+            "rel_path": "Data/com.apple.CoreML/weights/weight.bin",
+            "bytes": 22375712,
+            "sha256": "046026b04a2fe3d92d7871dbca8b9d705ff75b4bcaa55d677d6c543d9636722d"
+          },
+          {
+            "rel_path": "Manifest.json",
+            "bytes": 617,
+            "sha256": "5c9922fcdedb292d13a325ac9b9ef0bd846ff1c50a2a3f6ba7b887f4b40ff177"
+          }
+        ]
+      },
+      "ir18_exp11_fp32.mlpackage": {
+        "path": "export/coreml/fp32/ir18_exp11.mlpackage",
+        "file_count": 3,
+        "total_bytes": 44937329,
+        "total_mib": 42.8556,
+        "aggregate_sha256": "ff639d7a8b147e38bf878f69487043e00afd4d8ab853c4b97797edf604a3af1c",
+        "files": [
+          {
+            "rel_path": "Data/com.apple.CoreML/model.mlmodel",
+            "bytes": 53064,
+            "sha256": "d9bfc5bf24fde7b6a651e69b76f41923447dbf4c94f953b944850333f83f8a40"
+          },
+          {
+            "rel_path": "Data/com.apple.CoreML/weights/weight.bin",
+            "bytes": 44883648,
+            "sha256": "d17ee41f37d929b2843440e0645c3afbad3420e15cbfca753729fe58cee0352a"
+          },
+          {
+            "rel_path": "Manifest.json",
+            "bytes": 617,
+            "sha256": "5e8e7ffe6b71a10b11b7d58ce93a43c2aa3a16ae2804aa8b94dc9e5690e0e493"
+          }
+        ]
+      },
+      "ir18_exp11_fp16.mlpackage": {
+        "path": "export/coreml/fp16/ir18_exp11.mlpackage",
+        "file_count": 3,
+        "total_bytes": 22503671,
+        "total_mib": 21.4612,
+        "aggregate_sha256": "1075dc9c53faaf4f1d49aa6a3e771bd6fd87c62275140f55d1a05608e7161e8a",
+        "files": [
+          {
+            "rel_path": "Data/com.apple.CoreML/model.mlmodel",
+            "bytes": 58222,
+            "sha256": "31dd80a8f7c89d4bc5ed8308b3c8dcbd270d37d5ed70c16831c8d0ab6056f9f3"
+          },
+          {
+            "rel_path": "Data/com.apple.CoreML/weights/weight.bin",
+            "bytes": 22444832,
+            "sha256": "154afb6de803f5d08d8a4520b14ceb640eb179342b805b98bfd71ec057365194"
+          },
+          {
+            "rel_path": "Manifest.json",
+            "bytes": 617,
+            "sha256": "94007189c9e237b469971c1249033c0425a47907c809ce740ff1f84765982dd1"
+          }
+        ]
+      }
+    }
+  },
+  "thresholds": {
+    "00": {
+      "eval_stage": "S0",
+      "scoring_implementation": "unit_512d_cosine_dot_product",
+      "source_checkpoint": "checkpoints/ag3e/exp_00_final.pth",
+      "source_checkpoint_sha256": "6c63ed7b435dd6fcd69499b6556bf28f23f7845bb108326e49a8194420bf811b",
+      "thresholds_deterministic_across_seeds": true,
+      "deployment_calibration_status": "VALIDATION_LOCKED_PENDING_COREML_NATIVE_VERIFICATION",
+      "ag3e_locked_reference_thresholds": {
+        "verification_eer_threshold": 0.103381,
+        "verification_far_001_threshold": 0.261379,
+        "openset_identification_youden_threshold": 0.281661,
+        "openset_identification_fpir_001_threshold": 0.302366,
+        "openset_identification_fpir_005_threshold": 0.268161
+      },
+      "validation_per_seed_thresholds": [
+        {
+          "seed": 1001,
+          "stage": "S0",
+          "verification_eer_threshold": 0.103381,
+          "verification_far001_threshold": 0.261379,
+          "openset_youden_threshold": 0.281661,
+          "openset_fpir001_threshold": 0.302366,
+          "openset_fpir005_threshold": 0.268161
+        },
+        {
+          "seed": 1002,
+          "stage": "S0",
+          "verification_eer_threshold": 0.103381,
+          "verification_far001_threshold": 0.261379,
+          "openset_youden_threshold": 0.281661,
+          "openset_fpir001_threshold": 0.302366,
+          "openset_fpir005_threshold": 0.268161
+        },
+        {
+          "seed": 1003,
+          "stage": "S0",
+          "verification_eer_threshold": 0.103381,
+          "verification_far001_threshold": 0.261379,
+          "openset_youden_threshold": 0.281661,
+          "openset_fpir001_threshold": 0.302366,
+          "openset_fpir005_threshold": 0.268161
+        }
+      ],
+      "recommended_initial_operating_points": {
+        "verification_strict_far001": {
+          "threshold": 0.261379,
+          "selection_rule": "exact_deterministic_val"
+        },
+        "openset_strict_fpir001": {
+          "threshold": 0.302366,
+          "selection_rule": "exact_deterministic_val"
+        }
+      }
+    },
+    "10": {
+      "eval_stage": "S0",
+      "scoring_implementation": "unit_512d_cosine_dot_product",
+      "source_checkpoint": "checkpoints/ag3e/exp_10_final.pth",
+      "source_checkpoint_sha256": "ee02445985dc444c4ce810149b5623453c4a4f1ee86700034673aedd1c540777",
+      "thresholds_deterministic_across_seeds": false,
+      "deployment_calibration_status": "RESEARCH_REFERENCE_ONLY_RECALIBRATE_BEFORE_PRODUCTION",
+      "ag3e_locked_reference_thresholds": {
+        "verification_eer_threshold": 0.085642,
+        "verification_far_001_threshold": 0.289565,
+        "openset_identification_youden_threshold": 0.283548,
+        "openset_identification_fpir_001_threshold": 0.362255,
+        "openset_identification_fpir_005_threshold": 0.300128
+      },
+      "validation_per_seed_thresholds": [
+        {
+          "seed": 1001,
+          "stage": "S0",
+          "verification_eer_threshold": 0.087089,
+          "verification_far001_threshold": 0.293312,
+          "openset_youden_threshold": 0.277289,
+          "openset_fpir001_threshold": 0.341411,
+          "openset_fpir005_threshold": 0.294017
+        },
+        {
+          "seed": 1002,
+          "stage": "S0",
+          "verification_eer_threshold": 0.08581,
+          "verification_far001_threshold": 0.287551,
+          "openset_youden_threshold": 0.292154,
+          "openset_fpir001_threshold": 0.384032,
+          "openset_fpir005_threshold": 0.312164
+        },
+        {
+          "seed": 1003,
+          "stage": "S0",
+          "verification_eer_threshold": 0.084026,
+          "verification_far001_threshold": 0.287832,
+          "openset_youden_threshold": 0.281202,
+          "openset_fpir001_threshold": 0.361323,
+          "openset_fpir005_threshold": 0.294204
+        }
+      ],
+      "recommended_initial_operating_points": {
+        "verification_strict_far001": {
+          "threshold": 0.293312,
+          "selection_rule": "conservative_max_across_3_val_seeds_pending_device_recalibration"
+        },
+        "openset_strict_fpir001": {
+          "threshold": 0.384032,
+          "selection_rule": "conservative_max_across_3_val_seeds_pending_device_recalibration"
+        }
+      }
+    },
+    "01": {
+      "eval_stage": "S3",
+      "scoring_implementation": "slerpface_s3_weighted_group_inner_product",
+      "source_checkpoint": "checkpoints/ag3e/exp_01_final.pth",
+      "source_checkpoint_sha256": "9f3ce73c7941b113486936777bc4a4bc4447000fd1de774a7c1d8218dcb58413",
+      "thresholds_deterministic_across_seeds": false,
+      "deployment_calibration_status": "RESEARCH_REFERENCE_ONLY_RECALIBRATE_BEFORE_PRODUCTION",
+      "ag3e_locked_reference_thresholds": {
+        "verification_eer_threshold": 0.924201,
+        "verification_far_001_threshold": 0.957706,
+        "openset_identification_youden_threshold": 0.957031,
+        "openset_identification_fpir_001_threshold": 0.964864,
+        "openset_identification_fpir_005_threshold": 0.959108
+      },
+      "validation_per_seed_thresholds": [
+        {
+          "seed": 1001,
+          "stage": "S3",
+          "verification_eer_threshold": 0.924459,
+          "verification_far001_threshold": 0.957016,
+          "openset_youden_threshold": 0.955328,
+          "openset_fpir001_threshold": 0.964409,
+          "openset_fpir005_threshold": 0.958508
+        },
+        {
+          "seed": 1002,
+          "stage": "S3",
+          "verification_eer_threshold": 0.924026,
+          "verification_far001_threshold": 0.95714,
+          "openset_youden_threshold": 0.958846,
+          "openset_fpir001_threshold": 0.964861,
+          "openset_fpir005_threshold": 0.958845
+        },
+        {
+          "seed": 1003,
+          "stage": "S3",
+          "verification_eer_threshold": 0.924119,
+          "verification_far001_threshold": 0.958963,
+          "openset_youden_threshold": 0.95692,
+          "openset_fpir001_threshold": 0.965322,
+          "openset_fpir005_threshold": 0.959972
+        }
+      ],
+      "recommended_initial_operating_points": {
+        "verification_strict_far001": {
+          "threshold": 0.958963,
+          "selection_rule": "conservative_max_across_3_val_seeds_pending_device_recalibration"
+        },
+        "openset_strict_fpir001": {
+          "threshold": 0.965322,
+          "selection_rule": "conservative_max_across_3_val_seeds_pending_device_recalibration"
+        }
+      }
+    },
+    "11": {
+      "eval_stage": "S3",
+      "scoring_implementation": "slerpface_s3_weighted_group_inner_product",
+      "source_checkpoint": "checkpoints/ag3e/exp_11_final.pth",
+      "source_checkpoint_sha256": "bd180a48d0226eec7061d57aa5e3ac07607e98e760d63481d28b2fd889b8d1e4",
+      "thresholds_deterministic_across_seeds": false,
+      "deployment_calibration_status": "RESEARCH_REFERENCE_ONLY_RECALIBRATE_BEFORE_PRODUCTION",
+      "ag3e_locked_reference_thresholds": {
+        "verification_eer_threshold": 0.959057,
+        "verification_far_001_threshold": 0.971717,
+        "openset_identification_youden_threshold": 0.971695,
+        "openset_identification_fpir_001_threshold": 0.975571,
+        "openset_identification_fpir_005_threshold": 0.972704
+      },
+      "validation_per_seed_thresholds": [
+        {
+          "seed": 1001,
+          "stage": "S3",
+          "verification_eer_threshold": 0.959139,
+          "verification_far001_threshold": 0.971649,
+          "openset_youden_threshold": 0.971742,
+          "openset_fpir001_threshold": 0.975049,
+          "openset_fpir005_threshold": 0.972606
+        },
+        {
+          "seed": 1002,
+          "stage": "S3",
+          "verification_eer_threshold": 0.959024,
+          "verification_far001_threshold": 0.971975,
+          "openset_youden_threshold": 0.971831,
+          "openset_fpir001_threshold": 0.974975,
+          "openset_fpir005_threshold": 0.973163
+        },
+        {
+          "seed": 1003,
+          "stage": "S3",
+          "verification_eer_threshold": 0.959008,
+          "verification_far001_threshold": 0.971528,
+          "openset_youden_threshold": 0.971511,
+          "openset_fpir001_threshold": 0.976689,
+          "openset_fpir005_threshold": 0.972344
+        }
+      ],
+      "recommended_initial_operating_points": {
+        "verification_strict_far001": {
+          "threshold": 0.971975,
+          "selection_rule": "conservative_max_across_3_val_seeds_pending_device_recalibration"
+        },
+        "openset_strict_fpir001": {
+          "threshold": 0.976689,
+          "selection_rule": "conservative_max_across_3_val_seeds_pending_device_recalibration"
+        }
+      }
+    }
+  },
+  "rgb_version": "ag4_rgb_preproc_v1.0.0",
+  "c6_version": "ag4_c6_export_contract_v1.0.0"
+}

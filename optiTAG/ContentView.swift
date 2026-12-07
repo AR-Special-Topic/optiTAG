@@ -25,7 +25,12 @@ struct ContentView: View {
                     MainView(viewModel: model).tag("home")
                     PeopleView(viewModel: model).tag("database")
                     ConversationsView(store: conversations, ble: model.ble).tag("log")
-                    ConversationSettingsView(store: conversations).tag("settings")
+                    VStack(spacing: 0) {
+                        NavigationLink("PPFR 辨識與量測") {
+                            PPFRBenchView(ble: model.ble, session: model.ble.ppfr)
+                        }.padding(.vertical, 8)
+                        ConversationSettingsView(store: conversations)
+                    }.tag("settings")
                     NotificationsView(model: model, conversations: conversations).tag("notifications")
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
