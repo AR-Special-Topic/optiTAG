@@ -15,17 +15,33 @@ final class FaceRecognitionEngine {
             }
         }
     }
-    private let environment: ORTEnv
-    private let detector: ORTSession
-    private let recognizer: ORTSession
+    enum Backend: String, CaseIterable, Identifiable {
+        case onnx, coreML
+        var id: String { rawValue }
+        var title: String { self == .onnx ? "ONNX Runtime" : "Core ML（自動運算單元）" }
+    }
+
+    private let environment: ORTEnv?
+    private let detector: ORTSession?
+    private let recognizer: ORTSession?
+    private let coreML: CoreMLFaceModels?
     private struct Face {
         let box: CGRect
         let score: Float
         let points: [CGPoint]
     }
 
-    init() throws {
-        environment = try ORTEnv(loggingLevel: .warning)
+    init(backend: Backend = .onnx) throws {
+        if backend == .coreML {
+            environment = nil
+            detector = nil
+            recognizer = nil
+            coreML = try CoreMLFaceModels()
+            return
+        }
+        coreML = nil
+        let environment = try ORTEnv(loggingLevel: .warning)
+        self.environment = environment
         let options = try ORTSessionOptions()
         try options.setIntraOpNumThreads(2)
         func path(_ name: String) throws -> String {
@@ -37,7 +53,11 @@ final class FaceRecognitionEngine {
         recognizer = try ORTSession(env: environment, modelPath: path("w600k_mbf"), sessionOptions: options)
     }
 
-    private func infer(_ session: ORTSession, pixels: [Float], size: Int) throws -> [[Float]] {
+    private func infer(_ session: ORTSession?, pixels: [Float], size: Int) throws -> [[Float]] {
+        if let coreML {
+            return try size == 640 ? coreML.detect(pixels: pixels) : coreML.recognize(pixels: pixels)
+        }
+        guard let session else { throw Failure.invalidOutput }
         let data = pixels.withUnsafeBytes { NSMutableData(bytes: $0.baseAddress!, length: $0.count) }
         let tensor = try ORTValue(tensorData: data, elementType: .float, shape: [1, 3, NSNumber(value: size), NSNumber(value: size)])
         let inputs = try session.inputNames()

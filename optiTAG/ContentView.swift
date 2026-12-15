@@ -16,6 +16,7 @@ struct ContentView: View {
                     case "database": PeopleView(viewModel: model)
                     case "log": ConversationsView(store: conversations, ble: model.ble)
                     case "settings": ConversationSettingsView(store: conversations)
+                    case "benchmark": RecognitionBenchmarkView()
                     default: MainView(isMenuOpen: $isMenuOpen, viewModel: model)
                     }
                 }

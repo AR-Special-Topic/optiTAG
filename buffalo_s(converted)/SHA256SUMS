@@ -1,0 +1,4 @@
+d77ed0a5d3c00f7e94a2f7c8c60aef9ab71848c42ac54ead9b9d031e1b25783f  det_500m.mlpackage/Data/com.apple.CoreML/model.mlmodel
+df4419ec367c8ac80340bc6099cdd30b9b4e0c5cf555ed44d50aedf9bd96ccf2  det_500m.mlpackage/Data/com.apple.CoreML/weights/weight.bin
+3a3b86a97ffd801e658596a1ef3234bf25c214a19ed8ca295df77cf074be7647  w600k_mbf.mlpackage/Data/com.apple.CoreML/model.mlmodel
+a1bd01b310dfd6e533330bed6f673a2397291f178cbba95da34e00b0fd1ef40e  w600k_mbf.mlpackage/Data/com.apple.CoreML/weights/weight.bin

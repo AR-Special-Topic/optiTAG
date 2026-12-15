@@ -27,3 +27,6 @@ firebase-debug*.log
 
 # Download model weights separately; keep provenance/checksums in Git
 /buffalo_s/*.onnx
+
+# Converted model weights are supplied locally, like the ONNX originals
+/buffalo_s(converted)/*.mlpackage/

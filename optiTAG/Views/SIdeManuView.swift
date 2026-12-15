@@ -31,6 +31,8 @@ struct SideMenuView: View {
                     .onTapGesture { select("database") }
                 MenuRow(icon: "clock", title: "對話紀錄", isActive: selectedTab == "log")
                     .onTapGesture { select("log") }
+                MenuRow(icon: "speedometer", title: "效能測試", isActive: selectedTab == "benchmark")
+                    .onTapGesture { select("benchmark") }
             }
 
             Divider().padding(.vertical, 4)

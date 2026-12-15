@@ -32,6 +32,8 @@
 		C07CAEB42FAF2CE400701FF3 /* SIdeManuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07CAEB32FAF2CDB00701FF3 /* SIdeManuView.swift */; };
 		C07CAEB62FAF2CF100701FF3 /* ManuRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07CAEB52FAF2CEB00701FF3 /* ManuRow.swift */; };
 		C07CAEB82FAF2EDC00701FF3 /* ColorHex.swift in Sources */ = {isa = PBXBuildFile; fileRef = C07CAEB72FAF2ED300701FF3 /* ColorHex.swift */; };
+		D30000000000000000000003 /* det_500m.mlpackage in Resources */ = {isa = PBXBuildFile; fileRef = D30000000000000000000001; };
+		D30000000000000000000004 /* w600k_mbf.mlpackage in Resources */ = {isa = PBXBuildFile; fileRef = D30000000000000000000002; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -56,6 +58,8 @@
 		C07CAEB32FAF2CDB00701FF3 /* SIdeManuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SIdeManuView.swift; sourceTree = "<group>"; };
 		C07CAEB52FAF2CEB00701FF3 /* ManuRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManuRow.swift; sourceTree = "<group>"; };
 		C07CAEB72FAF2ED300701FF3 /* ColorHex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorHex.swift; sourceTree = "<group>"; };
+		D30000000000000000000001 /* det_500m.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = "buffalo_s(converted)/det_500m.mlpackage"; sourceTree = SOURCE_ROOT; };
+		D30000000000000000000002 /* w600k_mbf.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = "buffalo_s(converted)/w600k_mbf.mlpackage"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -87,6 +91,8 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000006 /* buffalo_s/det_500m.onnx */,
+				D30000000000000000000002 /* w600k_mbf.mlpackage */,
+				D30000000000000000000001 /* det_500m.mlpackage */,
 				A10000000000000000000007 /* buffalo_s/w600k_mbf.onnx */,
 			);
 			name = "Recovered References";
@@ -253,6 +259,8 @@
 				C07CAEAF2FAF2C5200701FF3 /* Assets.xcassets in Resources */,
 				1C102E6B30A3A41500FB57B9 /* GoogleService-Info.plist in Resources */,
 				A10000000000000000000001 /* buffalo_s/det_500m.onnx in Resources */,
+				D30000000000000000000004 /* w600k_mbf.mlpackage in Resources */,
+				D30000000000000000000003 /* det_500m.mlpackage in Resources */,
 				A10000000000000000000008 /* buffalo_s/w600k_mbf.onnx in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

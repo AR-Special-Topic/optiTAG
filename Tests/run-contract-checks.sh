@@ -14,3 +14,5 @@ swiftc -module-cache-path "$TASK_TEST_DIR/cache" optiTAG/Recognition/EventMetada
 "$TASK_TEST_DIR/metadata"
 swiftc -module-cache-path "$TASK_TEST_DIR/cache" optiTAG/Recognition/GoogleSpeechFailure.swift Tests/GoogleSpeechFailureChecks.swift -o "$TASK_TEST_DIR/google-errors"
 "$TASK_TEST_DIR/google-errors"
+swiftc -module-cache-path "$TASK_TEST_DIR/cache" optiTAG/Recognition/RecognitionBenchmark.swift Tests/RecognitionBenchmarkChecks.swift -o "$TASK_TEST_DIR/benchmark"
+"$TASK_TEST_DIR/benchmark"
