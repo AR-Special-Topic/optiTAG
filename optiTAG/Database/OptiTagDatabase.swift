@@ -73,11 +73,11 @@ final class OptiTagDatabase {
     }
 
     @discardableResult
-    func insertPerson(name: String, tag: String, note: String? = nil) throws -> Int64 {
+    func insertPerson(name: String, tag: String, note: String? = nil, folderID: Int64? = nil) throws -> Int64 {
         try validateIdentity(name: name, tag: tag)
         let sql = """
-        INSERT INTO persons (name, tag, note, created_at)
-        VALUES (?, ?, ?, ?);
+        INSERT INTO persons (name, tag, note, created_at, folder_id)
+        VALUES (?, ?, ?, ?, ?);
         """
 
         var statement: OpaquePointer?
@@ -90,6 +90,7 @@ final class OptiTagDatabase {
         bind(tag, to: statement, index: 2)
         bind(note, to: statement, index: 3)
         bind(dateFormatter.string(from: Date()), to: statement, index: 4)
+        if let folderID { sqlite3_bind_int64(statement, 5, folderID) }
 
         guard sqlite3_step(statement) == SQLITE_DONE else {
             throw OptiTagDatabaseError.executeFailed(errorMessage)
@@ -190,13 +191,13 @@ final class OptiTagDatabase {
         return samples
     }
 
-    func enrollFace(name: String, tag: String, embedding: [Float]) throws {
+    func enrollFace(name: String, tag: String, embedding: [Float], folderID: Int64? = nil) throws {
         try validateIdentity(name: name, tag: tag)
         try validateFace(embedding)
         let vector = String(decoding: try JSONEncoder().encode(embedding), as: UTF8.self)
         try execute("BEGIN TRANSACTION;")
         do {
-            let id = try insertPerson(name: name, tag: tag)
+            let id = try insertPerson(name: name, tag: tag, folderID: folderID)
             var statement: OpaquePointer?
             guard sqlite3_prepare_v2(db, "INSERT INTO face_embeddings (person_id, model, vector) VALUES (?, 'buffalo_s/w600k_mbf', ?);", -1, &statement, nil) == SQLITE_OK else { throw OptiTagDatabaseError.prepareFailed(errorMessage) }
             defer { sqlite3_finalize(statement) }
@@ -212,13 +213,72 @@ final class OptiTagDatabase {
 
     func fetchPersons() throws -> [Person] {
         var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(db, "SELECT id,name,tag,note,created_at FROM persons ORDER BY name,tag;", -1, &statement, nil) == SQLITE_OK else { throw OptiTagDatabaseError.prepareFailed(errorMessage) }
+        guard sqlite3_prepare_v2(db, "SELECT id,name,tag,note,created_at,folder_id FROM persons ORDER BY name,tag;", -1, &statement, nil) == SQLITE_OK else { throw OptiTagDatabaseError.prepareFailed(errorMessage) }
         defer { sqlite3_finalize(statement) }
         var people: [Person] = []
         while sqlite3_step(statement) == SQLITE_ROW {
-            people.append(Person(id: sqlite3_column_int64(statement, 0), name: stringValue(statement, column: 1), tag: stringValue(statement, column: 2), note: stringValue(statement, column: 3), createdAt: dateFormatter.date(from: stringValue(statement, column: 4)) ?? Date()))
+            people.append(Person(id: sqlite3_column_int64(statement, 0), name: stringValue(statement, column: 1), tag: stringValue(statement, column: 2), note: stringValue(statement, column: 3), createdAt: dateFormatter.date(from: stringValue(statement, column: 4)) ?? Date(),
+                folderID: sqlite3_column_type(statement, 5) == SQLITE_NULL ? nil : sqlite3_column_int64(statement, 5)))
         }
         return people
+    }
+
+    func fetchPersonFolders() throws -> [PersonFolder] {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "SELECT id, name FROM person_folders ORDER BY name COLLATE NOCASE, id;", -1, &statement, nil) == SQLITE_OK else {
+            throw OptiTagDatabaseError.prepareFailed(errorMessage)
+        }
+        defer { sqlite3_finalize(statement) }
+        var folders: [PersonFolder] = []
+        var result = sqlite3_step(statement)
+        while result == SQLITE_ROW {
+            folders.append(PersonFolder(id: sqlite3_column_int64(statement, 0), name: stringValue(statement, column: 1)))
+            result = sqlite3_step(statement)
+        }
+        guard result == SQLITE_DONE else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
+        return folders
+    }
+
+    func createPersonFolder(name: String) throws {
+        try savePersonFolder(name: name, id: nil)
+    }
+
+    func renamePersonFolder(id: Int64, name: String) throws {
+        try savePersonFolder(name: name, id: id)
+    }
+
+    func deletePersonFolder(id: Int64) throws {
+        try personStatement("DELETE FROM person_folders WHERE id=?;", id: id)
+    }
+
+    private func savePersonFolder(name: String, id: Int64?) throws {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else { throw PersonError.message("請輸入資料夾名稱") }
+        var statement: OpaquePointer?
+        let sql = id == nil ? "INSERT INTO person_folders (name) VALUES (?);" : "UPDATE person_folders SET name=? WHERE id=?;"
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else {
+            throw OptiTagDatabaseError.prepareFailed(errorMessage)
+        }
+        defer { sqlite3_finalize(statement) }
+        bind(name, to: statement, index: 1)
+        if let id { sqlite3_bind_int64(statement, 2, id) }
+        let result = sqlite3_step(statement)
+        if result == SQLITE_CONSTRAINT { throw PersonError.message("資料夾名稱已存在") }
+        guard result == SQLITE_DONE else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
+    }
+
+    func updatePerson(id: Int64, name: String, tag: String, folderID: Int64?) throws {
+        try validateIdentity(name: name, tag: tag, excluding: id)
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "UPDATE persons SET name=?, tag=?, folder_id=? WHERE id=?;", -1, &statement, nil) == SQLITE_OK else {
+            throw OptiTagDatabaseError.prepareFailed(errorMessage)
+        }
+        defer { sqlite3_finalize(statement) }
+        bind(name, to: statement, index: 1)
+        bind(tag, to: statement, index: 2)
+        if let folderID { sqlite3_bind_int64(statement, 3, folderID) }
+        sqlite3_bind_int64(statement, 4, id)
+        guard sqlite3_step(statement) == SQLITE_DONE else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
     }
 
     func validateIdentity(name: String, tag: String, excluding: Int64? = nil) throws {
@@ -275,6 +335,16 @@ final class OptiTagDatabase {
         """)
 
         try execute("""
+        CREATE TABLE IF NOT EXISTS person_folders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL COLLATE NOCASE UNIQUE
+        );
+        """)
+        if try !tableColumns("persons").contains("folder_id") {
+            try execute("ALTER TABLE persons ADD COLUMN folder_id INTEGER REFERENCES person_folders(id) ON DELETE SET NULL;")
+        }
+
+        try execute("""
         CREATE TRIGGER IF NOT EXISTS persons_identity_insert BEFORE INSERT ON persons
         WHEN EXISTS (SELECT 1 FROM persons WHERE lower(trim(name))=lower(trim(NEW.name)) AND lower(trim(tag))=lower(trim(NEW.tag)))
         BEGIN SELECT RAISE(ABORT, '姓名與標籤的組合已存在'); END;
@@ -294,11 +364,7 @@ final class OptiTagDatabase {
             FOREIGN KEY (person_id) REFERENCES persons(id) ON DELETE SET NULL
         );
         """)
-        var columns = Set<String>()
-        var info: OpaquePointer?
-        guard sqlite3_prepare_v2(db, "PRAGMA table_info(recognition_logs);", -1, &info, nil) == SQLITE_OK else { throw OptiTagDatabaseError.prepareFailed(errorMessage) }
-        while sqlite3_step(info) == SQLITE_ROW { columns.insert(stringValue(info, column: 1)) }
-        sqlite3_finalize(info)
+        let columns = try tableColumns("recognition_logs")
         if !columns.contains("event_key") { try execute("ALTER TABLE recognition_logs ADD COLUMN event_key TEXT;") }
         if !columns.contains("source_key") { try execute("ALTER TABLE recognition_logs ADD COLUMN source_key TEXT;") }
         try execute("CREATE UNIQUE INDEX IF NOT EXISTS recognition_source ON recognition_logs(source_key);")
@@ -311,6 +377,22 @@ final class OptiTagDatabase {
             vector TEXT NOT NULL
         );
         """)
+    }
+
+    private func tableColumns(_ table: String) throws -> Set<String> {
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "PRAGMA table_info(\(table));", -1, &statement, nil) == SQLITE_OK else {
+            throw OptiTagDatabaseError.prepareFailed(errorMessage)
+        }
+        defer { sqlite3_finalize(statement) }
+        var columns = Set<String>()
+        var result = sqlite3_step(statement)
+        while result == SQLITE_ROW {
+            columns.insert(stringValue(statement, column: 1))
+            result = sqlite3_step(statement)
+        }
+        guard result == SQLITE_DONE else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
+        return columns
     }
 
     private func execute(_ sql: String) throws {

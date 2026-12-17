@@ -4,14 +4,14 @@ import UIKit
 struct ContentView: View {
     @AppStorage("optiTAG.appearance") private var appearance = AppAppearance.system
     @State private var selectedTab = "home"
+    @State private var showsNotifications = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let tabs = [
         (id: "home", title: "首頁", icon: "house", selectedIcon: "house.fill"),
         (id: "database", title: "人物", icon: "person.crop.circle", selectedIcon: "person.crop.circle.fill"),
         (id: "log", title: "對話", icon: "bubble.left.and.bubble.right", selectedIcon: "bubble.left.and.bubble.right.fill"),
-        (id: "settings", title: "設定", icon: "gearshape", selectedIcon: "gearshape.fill"),
-        (id: "notifications", title: "通知", icon: "bell", selectedIcon: "bell.fill")
+        (id: "settings", title: "設定", icon: "gearshape", selectedIcon: "gearshape.fill")
     ]
 
     @StateObject private var model = MainViewModel()
@@ -21,12 +21,13 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                header
+
                 TabView(selection: $selectedTab) {
                     MainView(viewModel: model).tag("home")
                     PeopleView(viewModel: model).tag("database")
                     ConversationsView(store: conversations, ble: model.ble).tag("log")
                     ConversationSettingsView(store: conversations).tag("settings")
-                    NotificationsView(model: model, conversations: conversations).tag("notifications")
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
 
@@ -58,14 +59,18 @@ struct ContentView: View {
                     OptiTagColors.navigation.ignoresSafeArea(.container, edges: .bottom)
                 }
             }
-            .navigationTitle(pageTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    (Text("opti").foregroundStyle(Color.primary) + Text("TAG").foregroundStyle(OptiTagColors.accent))
-                        .font(.headline.bold())
-                        .accessibilityLabel("optiTAG")
-                }
+            .toolbarVisibility(.hidden, for: .navigationBar)
+        }
+        .sheet(isPresented: $showsNotifications) {
+            NavigationStack {
+                NotificationsView(model: model, conversations: conversations)
+                    .navigationTitle("通知")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("關閉") { showsNotifications = false }
+                        }
+                    }
             }
         }
         .tint(OptiTagColors.accent)
@@ -91,14 +96,33 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in if phase == .background && model.ble.wiFiJoinPrompt == nil { conversations.suspendForBackground() } }
 
     }
-    private var pageTitle: String {
-        switch selectedTab {
-        case "database": "人物資料庫"
-        case "log": "對話紀錄"
-        case "settings": "設定"
-        case "notifications": "通知"
-        default: "optiTAG"
+    private var header: some View {
+        ZStack(alignment: .trailing) {
+            (Text("opti").foregroundStyle(Color.primary) + Text("TAG").foregroundStyle(OptiTagColors.accent))
+                .font(.headline.bold())
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity)
+
+            Button {
+                showsNotifications = true
+            } label: {
+                Image(systemName: "bell")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(OptiTagColors.accent)
+                    .frame(width: 48, height: 48)
+                    .background(OptiTagColors.navigation, in: Circle())
+                    .overlay {
+                        Circle().strokeBorder(OptiTagColors.border)
+                            .allowsHitTesting(false)
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("通知")
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(OptiTagColors.card)
     }
 
     private func selectTab(_ tab: String) {

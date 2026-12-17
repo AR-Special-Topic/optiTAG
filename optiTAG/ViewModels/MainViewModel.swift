@@ -34,7 +34,7 @@ import Foundation
         catch { databaseErrorMessage = error.localizedDescription }
     }
 
-    func enroll(data: Data, name: String, tag: String) {
+    func enroll(data: Data, name: String, tag: String, folderID: Int64?, completion: @escaping (Result<Void, Error>) -> Void) {
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty, !isEnrolling else { return }
         isEnrolling = true
@@ -44,11 +44,15 @@ import Foundation
             defer { self.isEnrolling = false }
             do {
                 let embedding = try result.get()
-                try self.database.enrollFace(name: name, tag: tag.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未標記" : tag.trimmingCharacters(in: .whitespacesAndNewlines), embedding: embedding)
+                try self.database.enrollFace(name: name, tag: tag.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "未標記" : tag.trimmingCharacters(in: .whitespacesAndNewlines), embedding: embedding, folderID: folderID)
                 self.refreshEnrollmentCount()
                 self.enrollmentRevision += 1
                 self.recognitionStatus = "已新增：\(name)"
-            } catch { self.recognitionStatus = error.localizedDescription }
+                completion(.success(()))
+            } catch {
+                self.recognitionStatus = error.localizedDescription
+                completion(.failure(error))
+            }
         }
     }
 
