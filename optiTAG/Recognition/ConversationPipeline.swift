@@ -271,7 +271,7 @@ import FirebaseAppCheck
         return try repository.faces(eventID: event.id)
     }
 
-    func recordFace(deviceID: String, eventID: String, row: [String: String]) {
+    func recordFace(deviceID: String, eventID: String, row: [String: String], pendingFace: [Float]?) {
         do {
             guard let repository else { throw PersonError.message("對話資料庫未就緒") }
             let key = deviceID + ":" + eventID
@@ -281,7 +281,7 @@ import FirebaseAppCheck
                 try OptiTagDatabase.shared.insertRecognitionLog(personId: row["person_id"].flatMap(Int64.init),
                     recognizedName: row["name"] ?? "未知人物", tag: row["tag"] ?? "未標記",
                     confidence: row["similarity"].flatMap(Double.init), eventKey: key,
-                    sourceKey: key + ":" + (row["request_id"] ?? "") + ":" + (row["image_id"] ?? ""))
+                    sourceKey: key + ":" + (row["request_id"] ?? "") + ":" + (row["image_id"] ?? ""), pendingFace: pendingFace)
             }
         }
         catch { status = "辨識紀錄儲存失敗：\(error.localizedDescription)" }

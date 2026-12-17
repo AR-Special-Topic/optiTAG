@@ -5,6 +5,7 @@ struct MainView: View {
 
 
     @State private var scanRequested = false
+    @State private var enrollmentLog: RecognitionLog?
 
     private var scanInProgress: Bool {
         let ble = viewModel.ble
@@ -105,34 +106,17 @@ struct MainView: View {
                                 .padding(14)
                         } else {
                             ForEach(viewModel.logs) { log in
-                                HStack(spacing: 10) {
-                                    Circle()
-                                        .fill(backgroundColor(for: log))
-                                        .frame(width: 36, height: 36)
-                                        .overlay(
-                                            Text(log.initial)
-                                                .font(.subheadline).bold()
-                                                .foregroundStyle(foregroundColor(for: log))
-                                        )
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(log.name)
-                                            .font(.subheadline)
-                                            .foregroundStyle(log.isUnknown ? .secondary : .primary)
-                                        Text(relativeTimeString(for: log.recognizedAt))
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                                if log.canEnroll {
+                                    Button {
+                                        enrollmentLog = log
+                                    } label: {
+                                        recognitionRow(log)
                                     }
-                                    Spacer()
-                                    Text(log.tag)
-                                        .font(.caption)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 3)
-                                        .background(tagBackgroundColor(for: log))
-                                        .foregroundStyle(foregroundColor(for: log))
-                                        .clipShape(Capsule())
+                                    .buttonStyle(.plain)
+                                    .accessibilityHint("使用這次擷取的人臉新增人物")
+                                } else {
+                                    recognitionRow(log)
                                 }
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 10)
 
                                 if log.id != viewModel.logs.last?.id {
                                     Divider()
@@ -174,6 +158,9 @@ struct MainView: View {
             .disabled(viewModel.ble.isConnected || scanInProgress)
         }
         .background(OptiTagColors.background)
+        .sheet(item: $enrollmentLog) { log in
+            RecognitionEnrollmentView(viewModel: viewModel, log: log)
+        }
         .onAppear { viewModel.refreshEnrollmentCount(); viewModel.loadRecentLogs() }
         .onChange(of: viewModel.ble.devices.count) { _, count in
             guard scanRequested, count > 0, !viewModel.ble.isConnected,
@@ -193,6 +180,43 @@ struct MainView: View {
             scanRequested = false
         }
 
+    }
+
+    private func recognitionRow(_ log: RecognitionLog) -> some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(backgroundColor(for: log))
+                .frame(width: 36, height: 36)
+                .overlay(
+                    Text(log.initial)
+                        .font(.subheadline).bold()
+                        .foregroundStyle(foregroundColor(for: log))
+                )
+            VStack(alignment: .leading, spacing: 2) {
+                Text(log.name)
+                    .font(.subheadline)
+                    .foregroundStyle(log.isUnknown ? .secondary : .primary)
+                Text(relativeTimeString(for: log.recognizedAt))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            if log.canEnroll {
+                Label("新增人物", systemImage: "person.badge.plus")
+                    .font(.caption)
+                    .foregroundStyle(OptiTagColors.accent)
+            }
+            Text(log.tag)
+                .font(.caption)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(tagBackgroundColor(for: log))
+                .foregroundStyle(foregroundColor(for: log))
+                .clipShape(Capsule())
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .contentShape(Rectangle())
     }
 
     private func relativeTimeString(for date: Date) -> String {

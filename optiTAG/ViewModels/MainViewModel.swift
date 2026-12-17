@@ -56,6 +56,16 @@ import Foundation
         }
     }
 
+    func enrollFromRecognition(_ log: RecognitionLog, name: String, tag: String, folderID: Int64?) throws {
+        let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let tag = tag.trimmingCharacters(in: .whitespacesAndNewlines)
+        try database.enrollRecognizedFace(logID: log.id, name: name, tag: tag.isEmpty ? "未標記" : tag, folderID: folderID)
+        loadRecentLogs()
+        refreshEnrollmentCount()
+        enrollmentRevision += 1
+        recognitionStatus = "已新增：\(name)"
+    }
+
     private func recognize(_ data: Data, requestID: UInt32, imageID: UInt32, context: EventImageContext?) {
         let generation = ble.connectionGeneration
         let started = Date()
@@ -65,6 +75,7 @@ import Foundation
             var status: StatusCode = .unknown
             var person: OptiTagDatabase.FaceSample?
             var similarity: Float = 0
+            var pendingFace: [Float]?
             do {
                 let vector = try result.get()
                 let samples = try self.database.fetchFaceSamples()
@@ -73,6 +84,7 @@ import Foundation
                 }.max { $0.1 < $1.1 }
                 similarity = best?.1 ?? 0
                 if let best, best.1 >= self.threshold { person = best.0; status = .ok }
+                if status == .unknown { pendingFace = vector }
                 self.recognitionStatus = person.map { "辨識結果：\($0.name)（相似度 \(String(format: "%.2f", similarity))）" } ?? "未知人物（尚未登錄或相似度不足）"
             } catch {
                 if case FaceRecognitionEngine.Failure.faceCount(let count) = error, count == 0 { status = .noFace }
@@ -87,11 +99,11 @@ import Foundation
                     "face_index": String(context.faceIndex), "face_count": String(context.faceCount),
                     "person_id": person.map { String($0.personID) } ?? "", "name": person?.name ?? "未知人物",
                     "tag": person?.tag ?? "未標記", "similarity": String(similarity),
-                    "status": states[status] ?? "FAILED", "processing_time_ms": String(elapsed)])
+                    "status": states[status] ?? "FAILED", "processing_time_ms": String(elapsed)], pendingFace)
                 self.loadRecentLogs()
             } else if status == .ok || status == .unknown {
                 self.addRecognitionResult(personId: person?.personID, name: person?.name ?? "未知人物",
-                    tag: person?.tag ?? "未標記", confidence: Double(similarity))
+                    tag: person?.tag ?? "未標記", confidence: Double(similarity), pendingFace: pendingFace)
             }
             self.ble.sendRecognitionResult(RecognitionResult(requestID: requestID, imageID: imageID, status: status,
                 personID: person.map { String($0.personID) } ?? "", personName: person?.name ?? "UNKNOWN",
@@ -108,13 +120,13 @@ import Foundation
         }
     }
 
-    func addRecognitionResult(personId: Int64?, name: String, tag: String, confidence: Double? = nil, eventKey: String? = nil, sourceKey: String? = nil) {
+    func addRecognitionResult(personId: Int64?, name: String, tag: String, confidence: Double? = nil, eventKey: String? = nil, sourceKey: String? = nil, pendingFace: [Float]? = nil) {
         do {
             try database.insertRecognitionLog(
                 personId: personId,
                 recognizedName: name,
                 tag: tag,
-                confidence: confidence, eventKey: eventKey, sourceKey: sourceKey
+                confidence: confidence, eventKey: eventKey, sourceKey: sourceKey, pendingFace: pendingFace
             )
             loadRecentLogs()
         } catch {

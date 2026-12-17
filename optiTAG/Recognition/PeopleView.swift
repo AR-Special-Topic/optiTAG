@@ -272,7 +272,7 @@ private struct PeopleEnrollmentView: View {
     }
 }
 
-private struct PersonFolderPicker: View {
+struct PersonFolderPicker: View {
     let folders: [PersonFolder]
     @Binding var selection: Int64?
 
@@ -343,4 +343,50 @@ private struct PersonEditor: View {
         }
     }
     private func reload() { samples = (try? OptiTagDatabase.shared.fetchFaceSamples().filter { $0.personID == person.id }) ?? [] }
+}
+
+struct RecognitionEnrollmentView: View {
+    @ObservedObject var viewModel: MainViewModel
+    let log: RecognitionLog
+    @Environment(\.dismiss) private var dismiss
+    @State private var folders: [PersonFolder] = []
+    @State private var folderID: Int64?
+    @State private var name = ""
+    @State private var tag = ""
+    @State private var error: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("人物姓名", text: $name)
+                    TextField("標籤（選填）", text: $tag)
+                    PersonFolderPicker(folders: folders, selection: $folderID)
+                } footer: {
+                    Text("會使用這次辨識擷取的人臉特徵。儲存後可到人物資料庫補登其他照片。")
+                }
+                if let error { Text(error).foregroundStyle(.red) }
+            }
+            .navigationTitle("新增人物")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("取消") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("儲存") {
+                        do {
+                            try viewModel.enrollFromRecognition(log, name: name, tag: tag, folderID: folderID)
+                            dismiss()
+                        } catch { self.error = error.localizedDescription }
+                    }
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .onAppear {
+                do { folders = try OptiTagDatabase.shared.fetchPersonFolders() }
+                catch { self.error = error.localizedDescription }
+            }
+        }
+    }
 }

@@ -76,7 +76,9 @@ struct ContentView: View {
         .tint(OptiTagColors.accent)
         .preferredColorScheme(appearance.colorScheme)
         .onAppear {
-            model.ble.onEventFace = { device, event, row in conversations.recordFace(deviceID: device, eventID: event, row: row) }
+            model.ble.onEventFace = { device, event, row, pendingFace in
+                conversations.recordFace(deviceID: device, eventID: event, row: row, pendingFace: pendingFace)
+            }
         }
         .onReceive(model.ble.$isConnected) { connected in
             if connected && conversations.cleanupDeviceID != nil {

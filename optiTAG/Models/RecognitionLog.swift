@@ -7,6 +7,7 @@ struct RecognitionLog: Identifiable, Equatable {
     var tag: String
     var confidence: Double?
     var recognizedAt: Date
+    var canEnroll = false
 
     var isUnknown: Bool {
         personId == nil || name == "未知人物"

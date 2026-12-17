@@ -38,6 +38,15 @@ import SQLite3
         precondition(samples.allSatisfy { $0.personID != alice })
         let logs = try db.fetchRecentRecognitionLogs()
         precondition(logs[0].personId == nil && logs[0].name == "Alice")
+        let unknown = try db.insertRecognitionLog(personId: nil, recognizedName: "未知人物", tag: "未標記", pendingFace: first)
+        let pending = try db.fetchRecentRecognitionLogs().first { $0.id == unknown }
+        precondition(pending?.canEnroll == true)
+        try db.enrollRecognizedFace(logID: unknown, name: "Carol", tag: "朋友", folderID: nil)
+        let linked = try db.fetchRecentRecognitionLogs().first { $0.id == unknown }
+        precondition(linked?.name == "Carol" && linked?.personId != nil && linked?.canEnroll == false)
+        let reused = try db.fetchFaceSamples().first { $0.name == "Carol" }
+        precondition(reused?.embedding == first)
+        rejects { try db.enrollRecognizedFace(logID: unknown, name: "Duplicate", tag: "朋友", folderID: nil) }
         try checkFolders()
         print("People contract checks passed: folder migration and persistence, normalized uniqueness, face collisions, rollback, edit, samples, cascade and historical logs")
     }

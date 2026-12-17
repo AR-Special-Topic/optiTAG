@@ -21,7 +21,7 @@ struct DiscoveredDevice: Identifiable, Equatable {
     @Published private(set) var receivedImage: UIImage?
     @Published private(set) var imageInfo: String?
     var onImageReceived: ((UInt32, UInt32, Data, EventImageContext?) -> Void)?
-    var onEventFace: ((String, String, [String: String]) -> Void)?
+    var onEventFace: ((String, String, [String: String], [Float]?) -> Void)?
     private var eventRequests: [UInt32: String] = [:]
     private var eventBoot: String?
     private var activeEventContext: EventImageContext?
@@ -229,7 +229,7 @@ struct DiscoveredDevice: Identifiable, Equatable {
                     if let previous = eventRequests[packet.header.requestID], previous != owner { throw ProtocolValidationError.wrongIdentifiers }
                     if packet.header.requestID != 0 { eventRequests[packet.header.requestID] = owner }
                 case .faceBatchEnd(let id, let request, let expected, _, _, _, _, let status):
-                    onEventFace?(exportDeviceID, EventPayload.eventIDHex(id), ["request_id": String(request), "image_id": "0", "face_index": "-1", "face_count": String(expected), "status": String(describing: status).uppercased()])
+                    onEventFace?(exportDeviceID, EventPayload.eventIDHex(id), ["request_id": String(request), "image_id": "0", "face_index": "-1", "face_count": String(expected), "status": String(describing: status).uppercased()], nil)
                 default: break
                 }
                 imageInfo = String(describing: event)

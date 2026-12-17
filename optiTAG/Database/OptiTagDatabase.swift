@@ -33,7 +33,7 @@ final class OptiTagDatabase {
 
     func fetchRecentRecognitionLogs(limit: Int = 20) throws -> [RecognitionLog] {
         let sql = """
-        SELECT id, person_id, recognized_name, tag, confidence, recognized_at
+        SELECT id, person_id, recognized_name, tag, confidence, recognized_at, pending_face IS NOT NULL
         FROM recognition_logs
         ORDER BY recognized_at DESC
         LIMIT ?;
@@ -64,7 +64,8 @@ final class OptiTagDatabase {
                     name: name,
                     tag: tag,
                     confidence: confidence,
-                    recognizedAt: recognizedAt
+                    recognizedAt: recognizedAt,
+                    canEnroll: sqlite3_column_int(statement, 6) != 0
                 )
             )
         }
@@ -107,11 +108,12 @@ final class OptiTagDatabase {
         confidence: Double? = nil,
         recognizedAt: Date = Date(),
         eventKey: String? = nil,
-        sourceKey: String? = nil
+        sourceKey: String? = nil,
+        pendingFace: [Float]? = nil
     ) throws -> Int64 {
         let sql = """
-        INSERT INTO recognition_logs (person_id, recognized_name, tag, confidence, recognized_at, event_key, source_key)
-        VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(source_key) DO NOTHING;
+        INSERT INTO recognition_logs (person_id, recognized_name, tag, confidence, recognized_at, event_key, source_key, pending_face)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(source_key) DO NOTHING;
         """
 
         var statement: OpaquePointer?
@@ -135,6 +137,9 @@ final class OptiTagDatabase {
         bind(dateFormatter.string(from: recognizedAt), to: statement, index: 5)
         if let eventKey { bind(eventKey, to: statement, index: 6) } else { sqlite3_bind_null(statement, 6) }
         if let sourceKey { bind(sourceKey, to: statement, index: 7) } else { sqlite3_bind_null(statement, 7) }
+        if personId == nil, let pendingFace {
+            bind(String(decoding: try JSONEncoder().encode(pendingFace), as: UTF8.self), to: statement, index: 8)
+        }
 
         guard sqlite3_step(statement) == SQLITE_DONE else {
             throw OptiTagDatabaseError.executeFailed(errorMessage)
@@ -191,7 +196,7 @@ final class OptiTagDatabase {
         return samples
     }
 
-    func enrollFace(name: String, tag: String, embedding: [Float], folderID: Int64? = nil) throws {
+    func enrollFace(name: String, tag: String, embedding: [Float], folderID: Int64? = nil, recognitionLogID: Int64? = nil) throws {
         try validateIdentity(name: name, tag: tag)
         try validateFace(embedding)
         let vector = String(decoding: try JSONEncoder().encode(embedding), as: UTF8.self)
@@ -204,11 +209,37 @@ final class OptiTagDatabase {
             sqlite3_bind_int64(statement, 1, id)
             bind(vector, to: statement, index: 2)
             guard sqlite3_step(statement) == SQLITE_DONE else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
+            if let recognitionLogID {
+                var log: OpaquePointer?
+                let sql = "UPDATE recognition_logs SET person_id=?, recognized_name=?, tag=?, confidence=NULL, pending_face=NULL WHERE id=? AND person_id IS NULL AND pending_face IS NOT NULL;"
+                guard sqlite3_prepare_v2(db, sql, -1, &log, nil) == SQLITE_OK else { throw OptiTagDatabaseError.prepareFailed(errorMessage) }
+                defer { sqlite3_finalize(log) }
+                sqlite3_bind_int64(log, 1, id)
+                bind(name, to: log, index: 2)
+                bind(tag, to: log, index: 3)
+                sqlite3_bind_int64(log, 4, recognitionLogID)
+                guard sqlite3_step(log) == SQLITE_DONE else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
+                guard sqlite3_changes(db) == 1 else { throw PersonError.message("此辨識紀錄已無可用的人臉特徵") }
+            }
             try execute("COMMIT;")
         } catch {
             try? execute("ROLLBACK;")
             throw error
         }
+    }
+
+    func enrollRecognizedFace(logID: Int64, name: String, tag: String, folderID: Int64?) throws {
+        var statement: OpaquePointer?
+        let sql = "SELECT pending_face FROM recognition_logs WHERE id=? AND person_id IS NULL AND pending_face IS NOT NULL;"
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { throw OptiTagDatabaseError.prepareFailed(errorMessage) }
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_int64(statement, 1, logID)
+        let result = sqlite3_step(statement)
+        if result == SQLITE_DONE { throw PersonError.message("此辨識紀錄已無可用的人臉特徵") }
+        guard result == SQLITE_ROW else { throw OptiTagDatabaseError.executeFailed(errorMessage) }
+        let vector = try JSONDecoder().decode([Float].self, from: Data(stringValue(statement, column: 0).utf8))
+        sqlite3_reset(statement)
+        try enrollFace(name: name, tag: tag, embedding: vector, folderID: folderID, recognitionLogID: logID)
     }
 
     func fetchPersons() throws -> [Person] {
@@ -366,6 +397,7 @@ final class OptiTagDatabase {
         """)
         let columns = try tableColumns("recognition_logs")
         if !columns.contains("event_key") { try execute("ALTER TABLE recognition_logs ADD COLUMN event_key TEXT;") }
+        if !columns.contains("pending_face") { try execute("ALTER TABLE recognition_logs ADD COLUMN pending_face TEXT;") }
         if !columns.contains("source_key") { try execute("ALTER TABLE recognition_logs ADD COLUMN source_key TEXT;") }
         try execute("CREATE UNIQUE INDEX IF NOT EXISTS recognition_source ON recognition_logs(source_key);")
         try execute("CREATE INDEX IF NOT EXISTS recognition_event ON recognition_logs(event_key);")
